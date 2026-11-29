@@ -249,13 +249,13 @@ var PROGRAM = {
     { t: "8. Adductor x1", s: 1, w: "50+15", r: "7" }
   ]},
   SAT: { label: "SATURDAY (PULL)", ex: [
-    { t: "1. T-Bar Row x2", s: 2, w: "40", r: "8" },
-    { t: "2. Lat Pulldown x2", s: 2, w: "35", r: "9" },
-    { t: "3. Close-Grip Lat Row x2", s: 2, w: "25", r: "5" },
-    { t: "4. Rear delt cable fly x1", s: 1, w: "8.75", r: "8" },
-    { t: "5. Standing cable Curl x2", s: 2, w: "13.75", r: "7" },
-    { t: "6. Cable Hammer Curl x1", s: 1, w: "13.6", r: "" },
-    { t: "7. Abs Crunch x2", s: 2, w: "90", r: "5" }
+    { t: "1. Abs Crunch x2", s: 2, w: "90", r: "5" },
+    { t: "2. T-Bar Row x2", s: 2, w: "40", r: "8" },
+    { t: "3. Lat Pulldown x2", s: 2, w: "35", r: "9" },
+    { t: "4. Close-Grip Lat Row x2", s: 2, w: "25", r: "5" },
+    { t: "5. Rear delt cable fly x1", s: 1, w: "8.75", r: "8" },
+    { t: "6. Standing cable Curl x2", s: 2, w: "13.75", r: "7" },
+    { t: "7. Cable Hammer Curl x1", s: 1, w: "13.6", r: "" }
   ]},
   SUN: { label: "SUNDAY (CARDIO)", cardio: "1 hour" }
 };
@@ -280,9 +280,12 @@ var RENAMED = {
     "9. Cable Overhead Tricep Extension x1": "6. Cable Overhead Tricep Extension x1",
     "1. Standing Calf Raise x2": "7. Standing Calf Raise x2", "2. Adductor x1": "8. Adductor x1"
   },
-  SAT: {
-    "4. Rear delt ยืน x1": "4. Rear delt cable fly x1",
-    "Cable Hammer Curl x1 (2 min)": "6. Cable Hammer Curl x1", "Cable Hammer Curl x1": "6. Cable Hammer Curl x1"
+  SAT: { // 29 Nov: Abs Crunch moved to the top, the rest shifted down by one
+    "4. Rear delt ยืน x1": "5. Rear delt cable fly x1",
+    "Cable Hammer Curl x1 (2 min)": "7. Cable Hammer Curl x1", "Cable Hammer Curl x1": "7. Cable Hammer Curl x1",
+    "1. T-Bar Row x2": "2. T-Bar Row x2", "2. Lat Pulldown x2": "3. Lat Pulldown x2", "3. Close-Grip Lat Row x2": "4. Close-Grip Lat Row x2",
+    "4. Rear delt cable fly x1": "5. Rear delt cable fly x1", "5. Standing cable Curl x2": "6. Standing cable Curl x2",
+    "6. Cable Hammer Curl x1": "7. Cable Hammer Curl x1", "7. Abs Crunch x2": "1. Abs Crunch x2"
   }
 };
 // exercises moved to another day (24 Nov): their notes move with them. Past days' logs stay on the day they were done;
