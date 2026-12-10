@@ -223,11 +223,11 @@ var PROGRAM = {
     { t: "1. Machine Pec Deck x2", s: 2, w: "50", r: "" },
     { t: "2. Incline Chest Press x2", s: 2, w: "50+15", r: "" },
     { t: "3. Lateral Raise x2", s: 2, w: "50", r: "7" },
-    { t: "4. T-Bar Row x1", s: 1, w: "40", r: "5" },
-    { t: "5. Lat Pulldown x1", s: 1, w: "35", r: "" },
-    { t: "6. Standing cable Curl x1 (rest 2-3min)", s: 1, w: "13.75", r: "7" },
-    { t: "7. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)", s: 1, w: "13.75", r: "" },
-    { t: "8. Abs Crunch x2", s: 2, w: "90", r: "5" }
+    { t: "4. Abs Crunch x2", s: 2, w: "90", r: "5" },
+    { t: "5. T-Bar Row x1", s: 1, w: "40", r: "5" },
+    { t: "6. Lat Pulldown x1", s: 1, w: "35", r: "" },
+    { t: "7. Standing cable Curl x1 (rest 2-3min)", s: 1, w: "13.75", r: "7" },
+    { t: "8. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)", s: 1, w: "13.75", r: "" }
   ]},
   WED: { label: "WEDNESDAY (LOWER)", ex: [
     { t: "1. Hack squat x2", s: 2, w: "10", r: "6" },
@@ -271,7 +271,11 @@ var KEY = "gym.v2";
 // renamed exercises: history logged under the old name moves to the new one
 var RENAMED = {
   TUE: { "8. Cable Hammer Curl x1 (rest 2-3min)": "8. Cable Hammer Curl x1", "1. Machine Pec Ty Deck x2": "1. Machine Pec Deck x2",
-    "9. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)": "7. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)" },
+    "9. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)": "8. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)",
+    // 10 Dec: Abs Crunch moved up to 4 (before T-Bar Row), the rest shifted down by one
+    "8. Abs Crunch x2": "4. Abs Crunch x2", "4. T-Bar Row x1": "5. T-Bar Row x1", "5. Lat Pulldown x1": "6. Lat Pulldown x1",
+    "6. Standing cable Curl x1 (rest 2-3min)": "7. Standing cable Curl x1 (rest 2-3min)",
+    "7. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)": "8. 🔺Cable Overhead Tricep Extension x1 (rest 2-3 min)" },
   WED: { "6. Abs Crunch x2": "5. Abs Crunch x2",
     // 29 Nov: the two heavy lifts first while fresh (Hack squat, SLDL), then the machines
     "1. Leg Extension x2": "3. Leg Extension x2", "2. Hack squat x2": "1. Hack squat x2",
