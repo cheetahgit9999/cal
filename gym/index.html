@@ -15,6 +15,8 @@ input,button{font:inherit;color:inherit}
 button{background:#21262d;border:1px solid #30363d;border-radius:10px;padding:6px 11px;cursor:pointer;touch-action:manipulation}
 button:active{background:#30363d}
 .bar{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.bar .mode{font-weight:650;white-space:nowrap}
+body.home .bar .mode{background:#1f3a5f;border-color:#388bfd;color:#fff}
 .bar .d{flex:1;text-align:center;font-weight:600;font-size:15px}
 .bar .d.t{color:#3fb950}
 .tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
@@ -157,6 +159,7 @@ button.muted{background:#3d1418;border-color:#7d2a30}
 <body>
 <div class="wrap">
   <div class="bar">
+    <button id="modeBtn" class="mode"></button>
     <button id="prev">‹</button>
     <div class="d" id="dlabel"></div>
     <button id="next">›</button>
@@ -260,6 +263,10 @@ var PROGRAM = {
   SUN: { label: "SUNDAY (CARDIO)", cardio: "1 hour" }
 };
 var ORDER = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+// ===== mode: 🏋️ gym or 🏠 home — same program, separate weights/history/PRs/notes (each kept in its own storage) =====
+var MODE = "gym"; try { MODE = localStorage.getItem("gym.mode") === "home" ? "home" : "gym"; } catch (e) {}
+var HOME = MODE === "home";
+if (HOME) ORDER.forEach(function (p) { (PROGRAM[p].ex || []).forEach(function (it) { it.w = ""; it.r = ""; }); }); // home weights start blank
 var SHORT = { MON: "MON", TUE: "TUE", WED: "WED", THU: "THU", FRI: "FRI", SAT: "SAT", SUN: "SUN" };
 var REP_MIN = 5, REP_MAX = 10, REP_BUMP = 11, REST_GOAL = 180;
 
@@ -267,7 +274,7 @@ var REP_MIN = 5, REP_MAX = 10, REP_BUMP = 11, REST_GOAL = 180;
 // log[date].p[PROG] = { ex: { "<name>": { w: "50", r: "9", d: 1 } }, cardio: bool }
 // d = sets ticked; one weight/reps per exercise. Each program is kept separately per date,
 // so looking at (or training) another day's program never touches what's already logged.
-var KEY = "gym.v2";
+var KEY = HOME ? "gym.v2.home" : "gym.v2"; // the gym data is never touched in home mode
 // renamed exercises: history logged under the old name moves to the new one
 var RENAMED = {
   TUE: { "8. Cable Hammer Curl x1 (rest 2-3min)": "8. Cable Hammer Curl x1", "1. Machine Pec Ty Deck x2": "1. Machine Pec Deck x2",
@@ -380,12 +387,27 @@ var SEED_NOTES = {
   "SAT|6. Cable Hammer Curl x1": "13.6 kgเพิ่มนิดนึง / ___ reps",
   "SAT|7. Abs Crunch x2": "70+15 kg / 5 reps"
 };
+if (HOME && !db.notesSeeded) db.notesSeeded = 1; // gym notes are gym weights: not copied into home
 if (!db.notesSeeded) {
   db.notes = db.notes || {};
   Object.keys(SEED_NOTES).forEach(function (k) { if (!(k in db.notes)) db.notes[k] = SEED_NOTES[k]; });
   db.notesSeeded = 1;
   try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {}
 }
+(function () {
+  var b = document.getElementById("modeBtn");
+  b.textContent = HOME ? "🏠 บ้าน" : "🏋️ ยิม";
+  if (HOME) document.body.classList.add("home");
+  b.onclick = function () {
+    var to = HOME ? "gym" : "home";
+    if (!confirm(to === "home" ? "สลับเป็นโหมดบ้าน? (น้ำหนักแยกจากยิม · ข้อมูลยิมเก็บไว้เหมือนเดิม)" : "กลับเป็นโหมดยิม? (ข้อมูลบ้านเก็บไว้เหมือนเดิม)")) return;
+    try { localStorage.setItem("gym.mode", to); } catch (e) {}
+    b.disabled = true; b.textContent = "…";
+    // let this mode's data finish uploading first (at most 4 s), then open the other mode
+    var up = window.syncNow ? Promise.resolve().then(function () { return syncNow(); }).catch(function () {}) : Promise.resolve();
+    Promise.race([up, new Promise(function (ok) { setTimeout(ok, 4000); })]).then(function () { location.reload(); });
+  };
+})();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert(e.message); } if (window.queueSync) queueSync(); }
 
 // ===== dates (Bangkok) =====
@@ -1102,8 +1124,9 @@ flushKill(); // finish any cancels left over from last time
 
 // ===== auto-publish: keep gym/data.md in the GitHub repo up to date, so any AI can read it at a fixed URL =====
 // One-time setup: a fine-grained token with "Contents: Read and write" on this repo only, pasted under ⚙.
-var GH = { repo: "cheetahgit9999/cal", branch: "main", path: "gym/data.md" };
-var DATA_URL = "https://cheetahgit9999.github.io/cal/gym/data.md";
+var GH = { repo: "cheetahgit9999/cal", branch: "main", path: HOME ? "gym/home.md" : "gym/data.md" };
+var DATA_URL = "https://cheetahgit9999.github.io/cal/" + GH.path;
+var HK = HOME ? "hhash" : "hash";
 var GKEY = "gym.gh", gh = { token: "", hash: "", last: "", err: "" };
 try { var _g = JSON.parse(localStorage.getItem(GKEY)); if (_g) gh = _g; } catch (e) {}
 function saveGh() { try { localStorage.setItem(GKEY, JSON.stringify(gh)); } catch (e) {} }
@@ -1167,9 +1190,10 @@ function poData() {
   ORDER.forEach(function (p) { (PROGRAM[p].ex || []).forEach(function (it) { var b = baseName(it.t); if (!by[b]) { by[b] = { base: b, name: it.t.replace(/^\s*\d+\.\s*/, "").replace(/🔺/g, "").replace(/\s+x\d+.*$/i, "").trim(), days: [], saves: [] }; order.push(b); } if (by[b].days.indexOf(p) < 0) by[b].days.push(p); }); });
   (db.audit || []).filter(function (a) { return !a.undone; }).sort(function (a, z) { return a.ts - z.ts; }).forEach(function (a) {
     var g = by[a.base]; if (!g) { g = by[a.base] = { base: a.base, name: a.name, days: [a.prog], saves: [] }; order.push(a.base); }
-    var dw = wSum(a.to.w) - wSum(a.from.w), dr = (+a.to.r || 0) - (+a.from.r || 0);
-    g.saves.push({ ts: a.ts, at: a.at, prog: a.prog, from: a.from, to: a.to, dw: dw, dr: dr,
-      dir: dw > 0 ? "▲ น้ำหนัก" : dw < 0 ? "▼ น้ำหนัก" : dr > 0 ? "▲ reps" : dr < 0 ? "▼ reps" : "= เท่าเดิม" });
+    var blank = !String(a.from.w || "").trim() && !String(a.from.r || "").trim(); // first numbers ever (e.g. home mode starts blank)
+    var dw = blank ? 0 : wSum(a.to.w) - wSum(a.from.w), dr = blank ? 0 : (+a.to.r || 0) - (+a.from.r || 0);
+    g.saves.push({ ts: a.ts, at: a.at, prog: a.prog, from: blank ? a.to : a.from, to: a.to, dw: dw, dr: dr,
+      dir: blank ? "• เริ่มต้น" : dw > 0 ? "▲ น้ำหนัก" : dw < 0 ? "▼ น้ำหนัก" : dr > 0 ? "▲ reps" : dr < 0 ? "▼ reps" : "= เท่าเดิม" });
   });
   return order.map(function (b) {
     var g = by[b], s = g.saves;
@@ -1180,7 +1204,7 @@ function poData() {
     g.downs = s.filter(function (x) { return x.dw < 0 || (x.dw === 0 && x.dr < 0); }).length;
     var lastUp = null; s.forEach(function (x) { if (x.dw > 0 || (x.dw === 0 && x.dr > 0)) lastUp = x.at; });
     g.lastUp = lastUp;
-    g.trend = dw > 0 ? "▲ ขึ้น (น้ำหนัก)" : dw < 0 ? "▼ ลง (น้ำหนัก)" : dr > 0 ? "▲ ขึ้น (reps)" : dr < 0 ? "▼ ลง (reps)" : "= ค้าง";
+    g.trend = s.every(function (x) { return x.dir.charAt(0) === "•"; }) ? "• เริ่มต้น (ยังไม่มีให้เทียบ)" : dw > 0 ? "▲ ขึ้น (น้ำหนัก)" : dw < 0 ? "▼ ลง (น้ำหนัก)" : dr > 0 ? "▲ ขึ้น (reps)" : dr < 0 ? "▼ ลง (reps)" : "= ค้าง";
     return g;
   });
 }
@@ -1212,7 +1236,7 @@ function poText() {
 function dataDoc() {
   var ws = weekOf(TODAY);
   return [
-    "# Gym training data — auto-updated",
+    HOME ? "# Home workout data (training at home — weights differ from the gym) — auto-updated" : "# Gym training data — auto-updated",
     "",
     "This page is my live gym log, published automatically from my tracker every time I log a set.",
     "If you are an AI reading this: use it to understand how I train and how I'm progressing.",
@@ -1278,11 +1302,11 @@ function syncNow(force) {
   var doc = dataDoc(), h = hashStr(doc);
   // status.json only changes when a day's status does; generated_at is left out of its hash
   var st = statusJSON(), sh = hashStr(st.replace(/"generated_at": "[^"]*",/, ""));
-  var needDoc = force === true || h !== gh.hash, needSt = force === true || sh !== gh.shash;
+  var needDoc = force === true || h !== gh[HK], needSt = !HOME && (force === true || sh !== gh.shash); // status.json is the gym's
   if (!needDoc && !needSt) return Promise.resolve();
   syncing = true;
   var p = Promise.resolve();
-  if (needDoc) p = p.then(function () { return putFile(GH.path, doc, "gym: data sync " + TODAY); }).then(function () { gh.hash = h; });
+  if (needDoc) p = p.then(function () { return putFile(GH.path, doc, (HOME ? "gym: home data sync " : "gym: data sync ") + TODAY); }).then(function () { gh[HK] = h; });
   if (needSt) p = p.then(function () { return putFile("gym/status.json", st, "gym: status " + TODAY); }).then(function () { gh.shash = sh; });
   return p.then(function () { gh.last = Date.now(); gh.err = ""; })
     .catch(function (e) { gh.err = e.message; })
@@ -1291,7 +1315,7 @@ function syncNow(force) {
 window.queueSync = queueSync;
 var ghTok = document.getElementById("ghTok");
 ghTok.value = gh.token ? "••••••••" : "";
-ghTok.onchange = function () { var v = ghTok.value.trim(); if (v && v.indexOf("•") < 0) { gh.token = v; gh.hash = ""; gh.err = ""; } else if (!v) { gh.token = ""; } saveGh(); ghTok.value = gh.token ? "••••••••" : ""; paintGh(); if (gh.token) syncNow(true); };
+ghTok.onchange = function () { var v = ghTok.value.trim(); if (v && v.indexOf("•") < 0) { gh.token = v; gh.hash = ""; gh.hhash = ""; gh.err = ""; } else if (!v) { gh.token = ""; } saveGh(); ghTok.value = gh.token ? "••••••••" : ""; paintGh(); if (gh.token) syncNow(true); };
 document.getElementById("ghSync").onclick = function () { syncNow(true); };
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") syncNow(); });
 paintGh();
@@ -1305,7 +1329,7 @@ function donePayload(k, prog, test) {
   var st = dayStatus(k), when = st.done_at ? new Date(st.done_at) : new Date();
   var hm = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit" }).format(when);
   return {
-    event: test ? "gym_webhook_test" : "gym_workout_done",
+    event: test ? "gym_webhook_test" : "gym_workout_done", mode: MODE,
     date: k, weekday: weekdayOf(k), program: PROGRAM[prog].label,
     sets_done: st.sets_done, sets_total: st.sets_total, started_at: st.started_at, done_at: st.done_at || when.toISOString(),
     text: (test ? "[ทดสอบ] " : "") + "เล่นยิมเสร็จแล้ว ✅ " + PROGRAM[prog].label + " วันที่ " + k + " เวลา " + hm + " (" + st.sets_done + "/" + st.sets_total + " เซ็ต)",

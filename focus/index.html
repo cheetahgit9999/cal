@@ -757,24 +757,29 @@ function focusWeek(rows) {
   return { asked: st.asked, drift: st.asked ? st.drifted / st.asked : null, restart: st.drifted ? st.started / st.drifted : null,
     med: st.medSec != null ? Math.round(st.medSec / 6) / 10 : null, abandoned: st.abandoned, drifted: st.drifted, started: st.started };
 }
+// the gym page keeps 🏋️ gym and 🏠 home training separately; both count as training
+function gymDbs() {
+  return ["gym.v2", "gym.v2.home"].map(function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } });
+}
 function gymWeek(ws) {
-  // from the gym page's own log (same site): training days with any ticked set, cardio, and upward PR saves
-  var g; try { g = JSON.parse(localStorage.getItem("gym.v2")) || {}; } catch (e) { g = {}; }
-  var we = addDays(ws, 6), days = 0, cardio = false, prs = 0;
+  // from the gym page's own logs (same site): training days with any ticked set, cardio, and upward PR saves
+  var we = addDays(ws, 6), seen = {}, cardio = false, prs = 0;
+  gymDbs().forEach(function (g) {
   Object.keys(g.log || {}).forEach(function (d) {
     if (d < ws || d > we) return;
     var P = g.log[d].p || {};
     Object.keys(P).forEach(function (pg) {
       var x = P[pg] || {};
       if (pg === "SUN" && x.cardio) cardio = true;
-      else if (Object.keys(x.ex || {}).some(function (n) { return (x.ex[n].d || 0) > 0; })) days++;
+      else if (Object.keys(x.ex || {}).some(function (n) { return (x.ex[n].d || 0) > 0; })) seen[d + "|" + pg] = 1;
     });
   });
   Object.keys(g.prs || {}).forEach(function (b) { var L = g.prs[b] || []; L.forEach(function (x, i) {
     var pv = L[i - 1], w = function (v) { return String(v || "").split("+").reduce(function (a, n) { return a + (parseFloat(n) || 0); }, 0); };
     if (x.at >= ws && x.at <= we && (!pv || w(x.w) > w(pv.w) || (w(x.w) === w(pv.w) && +x.r > +pv.r))) prs++;
   }); });
-  return { days: Math.min(days, 4), cardio: cardio, prs: prs };
+  });
+  return { days: Math.min(Object.keys(seen).length, 4), cardio: cardio, prs: prs };
 }
 function goalsDoc() {
   var all = readLog(), now = Date.now(), ws = mondayOf(dstr(now));
@@ -816,12 +821,15 @@ function goalsDoc() {
   o.push("");
   o.push("| Day | Check-ins | Drifted | Got back | Median min | Gym |");
   o.push("|---|---|---|---|---|---|");
-  var gdb; try { gdb = JSON.parse(localStorage.getItem("gym.v2")) || {}; } catch (e) { gdb = {}; }
+  var gdbs = gymDbs();
   for (var di = 13; di >= 0; di--) {
     var day = dstr(now - di * 86400000), dr = all.filter(function (r) { return dstr(r.at) === day; }), fx = focusWeek(dr);
-    var GP = ((gdb.log || {})[day] || {}).p || {}, gym = Object.keys(GP).map(function (pg) {
-      var x = GP[pg] || {}, sets = Object.keys(x.ex || {}).reduce(function (a, k) { return a + (x.ex[k].d || 0); }, 0);
-      return x.cardio ? "cardio ✓" : sets ? pg + " " + sets + " sets" + (x.doneAt ? " ✓" : "") : "";
+    var gym = gdbs.map(function (gdb, gi) {
+      var GP = ((gdb.log || {})[day] || {}).p || {};
+      return Object.keys(GP).map(function (pg) {
+        var x = GP[pg] || {}, sets = Object.keys(x.ex || {}).reduce(function (a, k) { return a + (x.ex[k].d || 0); }, 0);
+        return (x.cardio ? "cardio ✓" : sets ? pg + " " + sets + " sets" + (x.doneAt ? " ✓" : "") : "") && (gi ? "🏠 " : "") + (x.cardio ? "cardio ✓" : pg + " " + sets + " sets" + (x.doneAt ? " ✓" : ""));
+      }).filter(Boolean).join(", ");
     }).filter(String).join(", ");
     var wd = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Bangkok", weekday: "short" }).format(new Date(day + "T12:00:00+07:00"));
     o.push("| " + day + " " + wd + " | " + fx.asked + " | " + (fx.asked ? fx.drifted + " (" + p(fx.drift) + ")" : "–") + " | " + (fx.drifted ? fx.started + "/" + fx.drifted : "–") + " | " + n(fx.med) + " | " + (gym || "–") + " |");
