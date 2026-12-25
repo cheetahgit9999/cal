@@ -29,6 +29,16 @@
 
 // Run this once from the editor (it is the first function, so just press ▶ Run): it asks for permission to call the AI over the
 // internet (click Allow), then shows in the log whether the key and model work.
+// ▶ Run this (it is the first function) once: it asks for permission (Sheets + internet), makes the
+// "Santa letters" spreadsheet and logs its link, then checks the AI keys for the Focus page.
+function setupSanta() {
+  var props = PropertiesService.getScriptProperties();
+  var sh = santaSheet_(props);
+  Logger.log("✓ Santa letters sheet: " + sh.getParent().getUrl());
+  try { var r = UrlFetchApp.fetch("https://ntfy.sh/" + SANTA_TOPIC + "?title=setup", { method: "post", payload: "setup ✓ (ไม่ใช่จดหมายจริง)", muteHttpExceptions: true });
+    Logger.log("ntfy: " + r.getResponseCode()); } catch (x) { Logger.log("✗ ntfy: " + x.message); }
+  testAI();
+}
 function testAI() {
   var props = PropertiesService.getScriptProperties(), list = providers_(props);
   if (!props.getProperty("FOCUS_PASSCODE")) Logger.log("✗ FOCUS_PASSCODE is missing in Script properties");
@@ -76,12 +86,32 @@ function santa_(props, req) {
     if (n >= SANTA_DAILY) return json_({ ok: false, error: "daily_limit" });
     props.setProperty("SANTA_COUNT", day + ":" + (n + 1));
   } finally { lock.releaseLock(); }
-  try {
-    var r = UrlFetchApp.fetch("https://ntfy.sh/" + SANTA_TOPIC + "?title=" + encodeURIComponent("🎅 อาดิสอยากได้…") + "&tags=santa,gift&priority=high",
-      { method: "post", contentType: "text/plain; charset=utf-8", payload: wish, muteHttpExceptions: true });
-    if (r.getResponseCode() !== 200) return json_({ ok: false, error: "upstream_" + r.getResponseCode() });
-  } catch (x) { return json_({ ok: false, error: "network", detail: clip_(x && x.message, 200) }); }
-  return json_({ ok: true });
+  // 1) keep it forever in a Google Sheet in the owner's Drive, exactly as typed (this is the history)
+  var saved = false, why = "";
+  try { santaSheet_(props).appendRow([Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss"), wish]); saved = true; }
+  catch (x) { why = "sheet: " + clip_(x && x.message, 150); }
+  // 2) and ping the phone / Claude chat through ntfy (best effort: ntfy sometimes rate-limits Google's servers)
+  var pinged = false;
+  for (var k = 0; k < 2 && !pinged; k++) {
+    try {
+      var r = UrlFetchApp.fetch("https://ntfy.sh/" + SANTA_TOPIC + "?title=" + encodeURIComponent("🎅 อาดิสอยากได้…") + "&tags=santa,gift&priority=high",
+        { method: "post", contentType: "text/plain; charset=utf-8", payload: wish, muteHttpExceptions: true });
+      pinged = r.getResponseCode() === 200; if (!pinged) { why += " ntfy " + r.getResponseCode(); Utilities.sleep(1500); }
+    } catch (x) { why += " ntfy: " + clip_(x && x.message, 120); }
+  }
+  if (!saved && !pinged) return json_({ ok: false, error: "network", detail: why.trim() });
+  return json_({ ok: true, saved: saved, pinged: pinged });
+}
+// the "Santa letters" spreadsheet: made on first use, its id remembered in Script properties
+function santaSheet_(props) {
+  var id = props.getProperty("SANTA_SHEET_ID"), ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (x) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create("จดหมายถึงซานต้า (Santa letters)");
+    ss.getSheets()[0].appendRow(["เวลา (ไทย)", "อาดิสพิมพ์ว่า"]);
+    props.setProperty("SANTA_SHEET_ID", ss.getId());
+  }
+  return ss.getSheets()[0];
 }
 
 function handle_(e) {
