@@ -88,7 +88,7 @@ button{font:600 18px Mitr,system-ui,sans-serif;min-height:48px;border-radius:14p
 
   // no login: the letter goes straight to Santa's phone as an ntfy notification (same app the gym page uses)
   // ntfy.sh refuses posts straight from a web page, so the letter goes through the owner's Apps Script, which forwards it
-  const RELAY = "https://script.google.com/macros/s/AKfycbyu5VOm3aXCMTdwx5g4TrQAqe1RuQZAeQ-FDQVax2FZjDRMpG0HxMEBpY1uPmzyYrgXMg/exec";
+  const RELAY = "https://script.google.com/macros/s/AKfycbyI2bSz9ZY8Swk4Sjqpu6qNbGojSv4tH1roZnP1h-Zxt-uNsngFAnPVpK3F0jceIKx3/exec";
   function send(wish) {
     return fetch(RELAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "santa", wish }) })
       .then(r => r.json()).then(d => { if (!d || !d.ok) throw new Error((d && d.error) || "failed"); });
