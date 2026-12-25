@@ -88,7 +88,7 @@ function santa_(props, req) {
   } finally { lock.releaseLock(); }
   // 1) keep it forever in a Google Sheet in the owner's Drive, exactly as typed (this is the history)
   var saved = false, why = "";
-  try { santaSheet_(props).appendRow([Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss"), wish]); saved = true; }
+  try { santaSheet_(props).appendRow([Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss"), "'" + wish]); saved = true; } // leading ' = plain text, so a letter starting with "=" never runs as a formula
   catch (x) { why = "sheet: " + clip_(x && x.message, 150); }
   // 2) and ping the phone / Claude chat through ntfy (best effort: ntfy sometimes rate-limits Google's servers)
   var pinged = false;
