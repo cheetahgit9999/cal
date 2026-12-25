@@ -101,9 +101,14 @@ button{font:600 18px Mitr,system-ui,sans-serif;min-height:48px;border-radius:14p
     if (!wish) { msg.className = "msg bad"; msg.textContent = "เขียนก่อนนะว่าอยากได้อะไร 🎁"; $("wish").focus(); return; }
     $("send").disabled = true; msg.className = "msg"; msg.textContent = "กำลังส่งขึ้นเลื่อนซานต้า…";
     let ok = false;
-    for (let k = 0; k < 2 && !ok; k++) { try { await send(wish); ok = true; } catch (err) { await new Promise(r => setTimeout(r, 1500)); } }
+    // ntfy sometimes rate-limits Google's shared servers (upstream_429): wait a little and try again, up to 5 times
+    const waits = [0, 3000, 6000, 10000, 15000];
+    for (let k = 0; k < waits.length && !ok; k++) {
+      if (waits[k]) { msg.textContent = "เลื่อนซานต้ากำลังแน่น รอสักครู่นะ… (" + (k + 1) + "/" + waits.length + ")"; await new Promise(r => setTimeout(r, waits[k])); }
+      try { await send(wish); ok = true; } catch (err) { if (!/429|network|failed|Load|fetch/i.test(String(err && err.message))) break; }
+    }
     $("send").disabled = false;
-    if (!ok) { msg.className = "msg bad"; msg.textContent = "ส่งไม่ได้ เช็กอินเทอร์เน็ตแล้วกดส่งอีกครั้ง (ข้อความยังอยู่)"; return; }
+    if (!ok) { msg.className = "msg bad"; msg.textContent = "ส่งไม่ได้ตอนนี้ ลองกดส่งอีกครั้งในอีกสักนาที (ข้อความยังอยู่)"; return; }
     $("doneTxt").textContent = "โฮ่ โฮ่ โฮ่ " + (who ? who + " " : "") + "ซานต้าจดไว้แล้ว ขอให้ปีใหม่นี้มีแต่เรื่องดีๆ นะ";
     $("f").style.display = "none"; $("done").style.display = "block"; msg.textContent = "";
     $("f").reset();
