@@ -63,11 +63,33 @@ function doPost(e) {
   }
 }
 
+// ===== /cal/santa/ letters: anyone can send one (no login), so it only forwards short text to one ntfy topic,
+// at most SANTA_DAILY a day. ntfy.sh refuses posts straight from a web page, so the page sends them here.
+var SANTA_TOPIC = "santa-adis-0114d90209", SANTA_DAILY = 60;
+function santa_(props, req) {
+  var wish = String(req.wish || "").replace(/[\u0000-\u0008\u000b-\u001f]/g, " ").trim().slice(0, 1500);
+  if (!wish) return json_({ ok: false, error: "bad_request" });
+  var lock = LockService.getScriptLock(); lock.waitLock(5000);
+  try {
+    var day = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd"), parts = String(props.getProperty("SANTA_COUNT") || "").split(":");
+    var n = parts[0] === day ? Number(parts[1] || 0) : 0;
+    if (n >= SANTA_DAILY) return json_({ ok: false, error: "daily_limit" });
+    props.setProperty("SANTA_COUNT", day + ":" + (n + 1));
+  } finally { lock.releaseLock(); }
+  try {
+    var r = UrlFetchApp.fetch("https://ntfy.sh/" + SANTA_TOPIC + "?title=" + encodeURIComponent("🎅 อาดิสอยากได้…") + "&tags=santa,gift&priority=high",
+      { method: "post", contentType: "text/plain; charset=utf-8", payload: wish, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return json_({ ok: false, error: "upstream_" + r.getResponseCode() });
+  } catch (x) { return json_({ ok: false, error: "network", detail: clip_(x && x.message, 200) }); }
+  return json_({ ok: true });
+}
+
 function handle_(e) {
   var req;
   try { req = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, error: "bad_request" }); }
 
   var props = PropertiesService.getScriptProperties();
+  if (req.action === "santa") return santa_(props, req); // the /santa/ letter page: no passcode, no AI, just a push
   var pass = props.getProperty("FOCUS_PASSCODE"), ai = provider_(props);
   if (!pass || !ai) return json_({ ok: false, error: "server_not_configured" });
   if (!sameText_(String(req.pass || ""), pass)) { Utilities.sleep(800); return json_({ ok: false, error: "unauthorized" }); }

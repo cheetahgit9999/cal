@@ -87,11 +87,13 @@ button{font:600 18px Mitr,system-ui,sans-serif;min-height:48px;border-radius:14p
   }).join("");
 
   // no login: the letter goes straight to Santa's phone as an ntfy notification (same app the gym page uses)
-  const TOPIC = "santa-adis-0114d90209";
+  // ntfy.sh refuses posts straight from a web page, so the letter goes through the owner's Apps Script, which forwards it
+  const RELAY = "https://script.google.com/macros/s/AKfycbyu5VOm3aXCMTdwx5g4TrQAqe1RuQZAeQ-FDQVax2FZjDRMpG0HxMEBpY1uPmzyYrgXMg/exec";
   function send(wish) {
-    // title goes in the URL: browsers refuse Thai or emoji in request headers
-    return fetch("https://ntfy.sh/" + TOPIC + "?title=" + encodeURIComponent("🎅 อาดิสอยากได้…") + "&tags=santa,gift&priority=high", { method: "POST", body: wish }).then(r => { if (!r.ok) throw new Error("ntfy " + r.status); });
+    return fetch(RELAY, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "santa", wish }) })
+      .then(r => r.json()).then(d => { if (!d || !d.ok) throw new Error((d && d.error) || "failed"); });
   }
+
 
   $("f").addEventListener("submit", async e => {
     e.preventDefault();
