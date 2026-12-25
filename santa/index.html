@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>จดหมายถึงซานต้า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;600&family=Sriracha&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b3121f,#3a0a10);--deep:light-dark(#8c0d17,#25060b);--paper:light-dark(#fff8ec,#fbf1de);--ink:#2a1a12;--green:#1f6b3a;--gold:#f2c14e;--snow:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--bg),var(--deep));color:#fff;font:17px/1.55 Mitr,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-10px;width:var(--s);height:var(--s);border-radius:50%;background:var(--snow);opacity:.85;animation:fall var(--d) linear var(--w) infinite}
+@keyframes fall{to{transform:translate(var(--x),105vh)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:28px 16px 48px;text-align:center}
+.santa{width:min(260px,62vw);height:auto;display:block;margin:0 auto -6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+h1{font:400 clamp(34px,8vw,52px)/1.05 Sriracha,Mitr,cursive;margin:8px 0 6px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lead{margin:0 0 20px;color:#ffe3c4;font-size:18px}
+form{background:var(--paper);color:var(--ink);border-radius:18px;padding:22px 18px 18px;text-align:start;box-shadow:0 18px 40px rgba(0,0,0,.35);background-image:repeating-linear-gradient(transparent 0 33px,#ead9bd 33px 34px)}
+label{display:block;font-weight:600;margin:4px 0 6px;color:#7a1018}
+input,textarea{width:100%;font:16px/1.6 Mitr,system-ui,sans-serif;color:var(--ink);background:#fffdf7;border:2px solid #e7cfa9;border-radius:12px;padding:12px 14px}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.f{margin-bottom:14px}
+button{font:600 18px Mitr,system-ui,sans-serif;min-height:48px;border-radius:14px;border:0;cursor:pointer}
+.send{width:100%;background:var(--green);color:#fff;padding:12px 18px;box-shadow:0 4px 0 #134526}
+.send:active{transform:translateY(2px);box-shadow:0 2px 0 #134526}
+.send:disabled{opacity:.6;cursor:wait}
+.msg{margin:12px 0 0;min-height:24px;font-size:15px;text-align:center}
+.ok{color:var(--green)} .bad{color:#b3121f}
+.done{display:none;background:var(--paper);color:var(--ink);border-radius:18px;padding:28px 18px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.done b{display:block;font:400 30px/1.1 Sriracha,Mitr,cursive;color:#7a1018;margin-bottom:8px}
+.done button{background:#7a1018;color:#fff;padding:10px 18px;margin-top:14px}
+.inbox{margin-top:26px;text-align:start;background:rgba(0,0,0,.22);border-radius:16px;padding:14px 16px;display:none}
+.inbox h2{font-size:18px;margin:0 0 8px;color:var(--gold)}
+.inbox ol{margin:0;padding-inline-start:22px}
+.inbox li{margin:6px 0;overflow-wrap:anywhere}
+.inbox small{color:#ffd9b0}
+.foot{margin-top:18px;font-size:13px;color:#ffd9b0}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <svg class="santa" viewBox="0 0 240 230" role="img" aria-label="ซานต้าคลอสกับถุงของขวัญ">
+    <ellipse cx="190" cy="168" rx="44" ry="46" fill="#7a4a1e"/><path d="M168 126q22-18 44 0" stroke="#c9a14a" stroke-width="7" fill="none"/>
+    <rect x="182" y="150" width="20" height="18" rx="3" fill="#f2c14e"/><rect x="190" y="150" width="4" height="18" fill="#1f6b3a"/>
+    <path d="M60 222q-8-70 60-82q68 12 60 82z" fill="#d61f2c"/><rect x="58" y="186" width="124" height="16" fill="#2a1a12"/><rect x="110" y="184" width="20" height="20" rx="3" fill="#f2c14e"/>
+    <rect x="56" y="214" width="128" height="12" rx="6" fill="#fff"/>
+    <circle cx="120" cy="92" r="40" fill="#f6c9a8"/>
+    <path d="M78 98q8 64 42 66q34-2 42-66q-12 22-42 22t-42-22z" fill="#fff"/>
+    <path d="M100 112q20 10 40 0" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>
+    <circle cx="105" cy="86" r="5" fill="#2a1a12"/><circle cx="135" cy="86" r="5" fill="#2a1a12"/>
+    <circle cx="120" cy="100" r="7" fill="#e88a7a"/>
+    <path d="M78 74q8-58 62-50q30 6 46 40l-12 6q-12-24-36-28q-40 0-50 32z" fill="#d61f2c"/>
+    <rect x="74" y="66" width="94" height="16" rx="8" fill="#fff"/><circle cx="184" cy="74" r="11" fill="#fff"/>
+  </svg>
+  <h1>ซานต้ามาแล้ว!</h1>
+  <p class="lead">เมอร์รี่คริสต์มาส แล้วก็สวัสดีปีใหม่ 🎄<br>อาดิสอยากได้อะไร? บอกซานต้าได้เลย</p>
+
+  <form id="f" novalidate>
+    <div class="f"><label for="wish">อาดิสอยากได้อะไร?</label><textarea id="wish" maxlength="1500" placeholder="ซานต้าครับ/คะ ปีนี้หนูอยากได้…"></textarea></div>
+    <button class="send" id="send" type="submit">🎁 ส่งถึงซานต้า</button>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+
+  <div class="done" id="done" role="status">
+    <b>ซานต้าได้รับแล้ว!</b>
+    <span id="doneTxt">โฮ่ โฮ่ โฮ่ ขอให้ปีใหม่นี้มีแต่เรื่องดีๆ นะ</span><br>
+    <button id="again" type="button">เขียนอีกฉบับ</button>
+  </div>
+
+  <p class="foot">ไม่ต้องล็อกอิน เขียนแล้วกดส่งได้เลย</p>
+</main>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  // falling snow
+  const sn = $("snow");
+  sn.innerHTML = Array.from({ length: 46 }, () => {
+    const s = 3 + Math.random() * 6, l = Math.random() * 100, d = 7 + Math.random() * 9, w = -Math.random() * 16, x = (Math.random() * 80 - 40) + "px";
+    return `<i style="left:${l}%;--s:${s}px;--d:${d}s;--w:${w}s;--x:${x}"></i>`;
+  }).join("");
+
+  // no login: the letter goes straight to Santa's phone as an ntfy notification (same app the gym page uses)
+  const TOPIC = "santa-adis-0114d90209";
+  function send(wish) {
+    // title goes in the URL: browsers refuse Thai or emoji in request headers
+    return fetch("https://ntfy.sh/" + TOPIC + "?title=" + encodeURIComponent("🎅 อาดิสอยากได้…") + "&tags=santa,gift&priority=high", { method: "POST", body: wish }).then(r => { if (!r.ok) throw new Error("ntfy " + r.status); });
+  }
+
+  $("f").addEventListener("submit", async e => {
+    e.preventDefault();
+    const who = "อาดิส", wish = $("wish").value.trim().slice(0, 1500), msg = $("msg");
+    if (!wish) { msg.className = "msg bad"; msg.textContent = "เขียนก่อนนะว่าอยากได้อะไร 🎁"; $("wish").focus(); return; }
+    $("send").disabled = true; msg.className = "msg"; msg.textContent = "กำลังส่งขึ้นเลื่อนซานต้า…";
+    let ok = false;
+    for (let k = 0; k < 2 && !ok; k++) { try { await send(wish); ok = true; } catch (err) { await new Promise(r => setTimeout(r, 1500)); } }
+    $("send").disabled = false;
+    if (!ok) { msg.className = "msg bad"; msg.textContent = "ส่งไม่ได้ เช็กอินเทอร์เน็ตแล้วกดส่งอีกครั้ง (ข้อความยังอยู่)"; return; }
+    $("doneTxt").textContent = "โฮ่ โฮ่ โฮ่ " + (who ? who + " " : "") + "ซานต้าจดไว้แล้ว ขอให้ปีใหม่นี้มีแต่เรื่องดีๆ นะ";
+    $("f").style.display = "none"; $("done").style.display = "block"; msg.textContent = "";
+    $("f").reset();
+  });
+  $("again").addEventListener("click", () => { $("done").style.display = "none"; $("f").style.display = "block"; $("wish").focus(); });
+}
+</script>
+</body>
+</html>
